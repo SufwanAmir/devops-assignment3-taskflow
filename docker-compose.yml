@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    container_name: taskflow-app
+    ports:
+      - "8080:5000"
+    volumes:
+      - taskflow-data:/app/data
+    networks:
+      - devops-network
+    restart: unless-stopped
+
+volumes:
+  taskflow-data:
+
+networks:
+  devops-network:
+    name: devops-network

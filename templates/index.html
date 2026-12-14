@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskFlow - DevOps Assignment 3</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header><h1>TaskFlow</h1><p>Simple task manager with SQLite persistence</p></header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <section class="card"><h2>Create a task</h2>
+      <form action="{{ url_for('create_task') }}" method="post">
+        <label for="title">Title</label><input id="title" name="title" maxlength="100" required>
+        <label for="description">Description</label><textarea id="description" name="description" maxlength="500"></textarea>
+        <button type="submit">Add task</button>
+      </form>
+    </section>
+    <section class="card"><h2>My tasks</h2>
+      <p id="task-count">{{ tasks|length }} task(s)</p>
+      {% if tasks %}<ul id="task-list">{% for task in tasks %}
+        <li class="task {{ task.status|lower }}"><div><strong>{{ task.title }}</strong><span>{{ task.description }}</span><small>{{ task.status }}</small></div>
+        <div class="actions"><form action="{{ url_for('toggle_task', task_id=task.id) }}" method="post"><button type="submit">Toggle status</button></form><form action="{{ url_for('delete_task', task_id=task.id) }}" method="post"><button class="delete" type="submit">Delete</button></form></div></li>
+      {% endfor %}</ul>{% else %}<p id="empty-state">No tasks yet. Add your first task above.</p>{% endif %}
+    </section>
+  </main>
+</body></html>
