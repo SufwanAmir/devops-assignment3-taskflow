@@ -8,7 +8,7 @@ A database-backed Flask task manager. It uses SQLite for persistence and is depl
 docker compose up --build
 ```
 
-Open `http://localhost:8080`. Stop it with `docker compose down`.
+Open `http://localhost:8081`. Stop it with `docker compose down`.
 
 ## CI/CD
 

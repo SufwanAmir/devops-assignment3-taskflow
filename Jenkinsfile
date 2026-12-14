@@ -16,7 +16,7 @@ pipeline {
                     docker compose down --remove-orphans || true
                     docker compose up --build -d
                     for i in {1..30}; do
-                      if curl --fail --silent http://localhost:8080/health; then exit 0; fi
+                      if curl --fail --silent http://localhost:8081/health; then exit 0; fi
                       sleep 2
                     done
                     docker compose logs
@@ -51,7 +51,7 @@ pipeline {
                     to: recipient,
                     subject: "TaskFlow pipeline #${BUILD_NUMBER}: ${currentBuild.currentResult}",
                     mimeType: 'text/html',
-                    body: """<p>Jenkins pipeline <b>#${BUILD_NUMBER}</b> finished with <b>${currentBuild.currentResult}</b>.</p><p>Application: http://13.60.111.25:8080</p><p>Build: ${BUILD_URL}</p>"""
+                    body: """<p>Jenkins pipeline <b>#${BUILD_NUMBER}</b> finished with <b>${currentBuild.currentResult}</b>.</p><p>Application: http://13.60.111.25:8081</p><p>Build: ${BUILD_URL}</p>"""
                 )
             }
         }
