@@ -1,17 +1,50 @@
+name: taskflow
+
 services:
+  db:
+    image: mysql:8.0
+    container_name: taskflow-db
+    command: ["--innodb-buffer-pool-size=64M", "--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: taskflow
+      MYSQL_USER: taskflow
+      MYSQL_PASSWORD: ${DB_PASSWORD:-taskflow}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-taskflow-root}
+    volumes:
+      - taskflow-mysql-data:/var/lib/mysql
+    networks:
+      - devops-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
   app:
     build: .
     container_name: taskflow-app
+    environment:
+      DB_HOST: db
+      DB_NAME: taskflow
+      DB_USER: taskflow
+      DB_PASSWORD: ${DB_PASSWORD:-taskflow}
     ports:
       - "8081:5000"
-    volumes:
-      - taskflow-data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - devops-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     restart: unless-stopped
 
 volumes:
-  taskflow-data:
+  taskflow-mysql-data:
 
 networks:
   devops-network:
